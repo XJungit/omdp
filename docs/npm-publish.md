@@ -38,8 +38,8 @@ tag 必须写成 **`v<version>-<plugin>`**，且 version 要与该子目录 `pac
 `version` 一致 —— workflow 就是用它来决定发哪个包的：
 
 ```sh
-git tag v0.3.10-dsh-connector
-git push origin v0.3.10-dsh-connector
+git tag v0.3.11-dsh-connector
+git push origin v0.3.11-dsh-connector
 ```
 
 GitHub Actions 自动执行 `publish.yml`，**只发布这个 tag 指名的那个包**（该版本已在
@@ -129,9 +129,9 @@ dsh plugin add github:XJungit/dsh-connector      # 单独仓库，无 #path:
 ```jsonc
 // ~/.dsh/profiles/web/package.json
 "dependencies": {
-  "@omdp/dsh-connector": "^0.3.10",
-  "@omdp/dsh-key-fallback": "^3.3.3",
-  "@omdp/dsh-archived-sessions": "^0.3.11"
+  "@omdp/dsh-connector": "^0.3.11",
+  "@omdp/dsh-key-fallback": "^3.3.4",
+  "@omdp/dsh-archived-sessions": "^0.3.12"
 }
 ```
 
@@ -157,8 +157,8 @@ pnpm install
    ```sh
    # 改对应子目录 package.json 的 version，再打同名 tag
    git add -A && git commit -m "release ..."
-   git tag v0.3.10-dsh-connector
-   git push origin master && git push origin v0.3.10-dsh-connector
+   git tag v0.3.11-dsh-connector
+   git push origin master && git push origin v0.3.11-dsh-connector
    ```
 3. Actions **只发这个 tag 指名的包**（已存在则 skip 后成功退出）
 4. 本机更新：
@@ -185,7 +185,7 @@ pnpm install
   （不一致 ⇒ 匹配失败 ⇒ job 红）。另外**一个版本号一旦被 npm 暂存占用就不能再用**，
   只能顺延到下一个 patch（见下方「暂存发布」）。
 - **tag 名**：必须匹配 `v*`（workflow 触发条件），并写成 `<version>-<plugin>`
-  （如 `v0.3.10-dsh-connector`、`v3.3.3-key-fallback`、`v0.3.11-archived-sessions`）；
+  （如 `v0.3.11-dsh-connector`、`v3.3.4-key-fallback`、`v0.3.12-archived-sessions`）；
   插件名带不带 `dsh-` 前缀都接受（历史 tag 两种写法都出现过）。
 - **重复发布与真实失败必须区分开**：workflow 现在先 `npm view "$name@$ver"` 探测，
   只有「确实已发布」才跳过；**任何其他失败都会让 job 明确失败**。

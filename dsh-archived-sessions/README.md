@@ -1,8 +1,8 @@
 # @omdp/dsh-archived-sessions
 
-> Archived-sessions manager for the DeepSeek Harness web UI — fork of [`@muwinds/dsh-archived-sessions`](https://github.com/MuWinds/dsh-archived-sessions) (0.2.0), adapted for DSH **0.2.0-rc.1** through **0.2.1-rc.2**.
+> Archived-sessions manager for the DeepSeek Harness web UI — fork of [`@muwinds/dsh-archived-sessions`](https://github.com/MuWinds/dsh-archived-sessions) (0.2.0), adapted for DSH **0.2.0-rc.1** through **0.2.2-rc.1**.
 
-DSH 归档会话管理：在 设置 → 归档会话管理 中查看、释放、删除已归档会话（支持按树删除子会话、清理孤儿会话）。自 0.3.4 起与 DSH 0.1.6 内置的「已归档会话」设置页共存、互不冲突。0.3.6 起 `ctx.shell` 双时代自适应（`run()` / `execute()`），**0.2.0-rc.1 → 0.2.1-rc.2 全区间删除可用**（0.3.7 追加 rc.2 声明、0.3.8 追加 0.2.0-rc.1 声明、0.3.9 改用三元组区间、0.3.11 追加 0.2.1 段）。
+DSH 归档会话管理：在 设置 → 归档会话管理 中查看、释放、删除已归档会话（支持按树删除子会话、清理孤儿会话）。自 0.3.4 起与 DSH 0.1.6 内置的「已归档会话」设置页共存、互不冲突。0.3.6 起 `ctx.shell` 双时代自适应（`run()` / `execute()`），**0.2.0-rc.1 → 0.2.1-rc.2 全区间删除可用**（0.3.7 追加 rc.2 声明、0.3.8 追加 0.2.0-rc.1 声明、0.3.9 改用三元组区间、0.3.11 追加 0.2.1 段、0.3.12 追加 0.2.2 段）。
 
 [English](#english) · [中文](#中文)
 
@@ -48,8 +48,8 @@ pnpm add @omdp/dsh-archived-sessions -w
 
 ### 要求 / Requirements
 
-- DeepSeek Harness **0.2.0-rc.1 / 0.2.0-rc.2 / 0.2.1-rc.2**（实测版本；0.3.9 起改用三元组区间、**0.3.11 起为两段** `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0`，自动覆盖这两个三元组内的后续 rc 与正式版）。更早的 **0.1.5~0.1.7 系列**曾支持（0.3.6 起全兼容），但**自 0.3.9 起不再声明**——需要在 0.1.7 上运行请装 0.3.8 或更早
-- `@deepseek-ai/dsh` `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0`（peer，两段三元组区间；0.3.9 起、0.3.11 起为两段；语义见下方「兼容性门禁」）
+- DeepSeek Harness **0.2.0-rc.1 / 0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.1**（实测版本；0.3.9 起改用三元组区间、**0.3.12 起为三段** `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0`，自动覆盖这两个三元组内的后续 rc 与正式版）。更早的 **0.1.5~0.1.7 系列**曾支持（0.3.6 起全兼容），但**自 0.3.9 起不再声明**——需要在 0.1.7 上运行请装 0.3.8 或更早
+- `@deepseek-ai/dsh` `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0`（peer，三段三元组区间；0.3.9 起为单段、0.3.11 起两段、0.3.12 起三段；语义见下方「兼容性门禁」）
 - `@deepseek-ai/cordis` `4.0.1` / `4.0.2` / `4.0.4` / `4.0.5`（peer，逐版本枚举）
 - `@deepseek-ai/dsh-session-persistence-jsonl`（可选，随 DSH 自带；缺失时回退到内置路径编码）
 
@@ -71,9 +71,9 @@ pnpm add @omdp/dsh-archived-sessions -w
 0.1.7 全废），0.3.5 只调 `execute()`（0.1.7 可用、rc.x **静默失效**——`typeof shell.run !== "function"`
 守卫直接抛错，被 UI 收敛成红字「删除失败」），两次都是「只赌一边」。
 
-### 兼容性门禁（0.3.6 起声明，0.3.9 起改用三元组区间，0.3.11 起为两段）
+### 兼容性门禁（0.3.6 起声明，0.3.9 起改用三元组区间，0.3.12 起为三段）
 
-当前声明为 `"@deepseek-ai/dsh": ">=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0"`。
+当前声明为 `"@deepseek-ai/dsh": ">=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0"`。
 该声明由 DSH 自己的
 **`evaluatePluginCompatibility()`**（`dsh-app-boot` 的公开导出）在安装与每次启动时校验：命中未实测
 的新版本时会**整包优雅跳过**（stderr 打 `skipping profile bundle`，DSH 照常启动），命中实测版本
@@ -121,6 +121,11 @@ profile（`dsh@0.1.7-rc.2` + 插件 0.3.6 + 精确版本豁免）上**真机实�
 
 ### 变更记录
 
+- **0.3.12**（2026-11-09）：**追加 DSH `0.2.2` 支持**（peer 改为三段
+  `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0`，`cordis` 枚举追加 `4.1.0`；**代码零改动**）。
+  核查依据（三层）：① `0.2.2-rc.1` 运行时下 `import()` 成功，导出集 `[apply, inject, name]` 不变
+  （`inject=["webServer"]`）；② 假 `ctx` 调用 `apply()` 成功、零抛错；③ `check-peer-gate.mjs --verbose`
+  全矩阵 EXIT 0（`0.2.2-rc.1` 放行，`0.2.2-alpha.*` / `0.2.3-rc.1` 拦截）。
 - **0.3.11**（2026-10-18）：**追加 DSH `0.2.1` 支持**（peer 改为两段
   `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0`，`cordis` 枚举追加 `4.0.5`；**代码零改动**）。
   核查依据（四层）：① `0.2.0-rc.2 → 0.2.1-rc.2` 全量 `@deepseek-ai/*` 逐文件 SHA256
@@ -287,8 +292,8 @@ pnpm add @omdp/dsh-archived-sessions -w
 
 ### Requirements
 
-- DeepSeek Harness **0.2.0-rc.1 / 0.2.0-rc.2 / 0.2.1-rc.2** (tested; since 0.3.9 the peer uses a triple range and **since 0.3.11 two segments**, `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0`, which automatically covers later rc builds and the stable release of either triple). The earlier **0.1.5–0.1.7 line** was supported (0.3.6+) but is **no longer declared as of 0.3.9** — use 0.3.8 or older if you need it on 0.1.7.
-- `@deepseek-ai/dsh` `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0` (peer, two triple segments; since 0.3.9, second segment since 0.3.11)
+- DeepSeek Harness **0.2.0-rc.1 / 0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.2-rc.1** (tested; since 0.3.9 the peer uses a triple range and **since 0.3.12 three segments**, `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0`, which automatically covers later rc builds and the stable release of either triple). The earlier **0.1.5–0.1.7 line** was supported (0.3.6+) but is **no longer declared as of 0.3.9** — use 0.3.8 or older if you need it on 0.1.7.
+- `@deepseek-ai/dsh` `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0` (peer, three triple segments; since 0.3.9, second since 0.3.11, third since 0.3.12)
 - `@deepseek-ai/cordis` `4.0.1` / `4.0.2` / `4.0.4` / `4.0.5` (peer, enumerated per version)
 - `@deepseek-ai/dsh-session-persistence-jsonl` (optional, ships with DSH; falls back to the built-in path encoding when absent)
 
@@ -312,9 +317,9 @@ only `run()` (fine on rc.x, dead on 0.1.7) and 0.3.5 called only `execute()` (fi
 dead** on rc.x, where the `typeof shell.run !== "function"` guard threw immediately and the UI surfaced
 it as the red "删除失败" banner) — both were bets on a single era.
 
-### Compatibility gate (declared since 0.3.6, triple range since 0.3.9, two segments since 0.3.11)
+### Compatibility gate (declared since 0.3.6, triple range since 0.3.9, three segments since 0.3.12)
 
-The current declaration is `"@deepseek-ai/dsh": ">=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0"`. DSH's own
+The current declaration is `"@deepseek-ai/dsh": ">=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0"`. DSH's own
 **`evaluatePluginCompatibility()`** (a public export of `dsh-app-boot`) checks it at install time and on
 every boot: on an untested newer runtime the **whole bundle is gracefully skipped** (stderr prints
 `skipping profile bundle`; DSH still boots), and on the tested runtime it loads normally.

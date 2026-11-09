@@ -4,8 +4,8 @@
 > 已于 2026-08-25 归档，`@omdp/dsh-vision-bridge` 于 **2026-10-18 归档**
 > （源码移至 `archive/dsh-vision-bridge-0.1.12-2026-10-18T18-06-04/`，不再维护或发布）。
 > 下方对 gitbash / vision-bridge 的评估保留作为历史架构参考；
-> 当前活跃插件版本见各节标题（connector `0.3.10` / key-fallback `3.3.3` /
-> archived-sessions `0.3.11`）。
+> 当前活跃插件版本见各节标题（connector `0.3.11` / key-fallback `3.3.4` /
+> archived-sessions `0.3.12`）。
 >
 > 评估内容：各插件对 DSH（DeepSeek Harness）更新的抗崩溃能力。
 > 核心问题：DSH 更新后，插件会不会导致 DSH 崩溃？
@@ -166,7 +166,7 @@ ctx 使用：`ctx.tools.register`、`ctx.subprocess.spawn`、`ctx.shellEnv.colle
 - **顶层零第三方 import**：模块顶层只有 `node:*` + `yaml`（版本 `^2.9.0`）；`jsdom`（`^24.1.3`）**改为在 WAF 挑战求解处动态 `await import()`**（0.3.3 起，见下方 0.1.7 专项「变更 4」——顶层静态引入会在 0.1.7 上让整个插件 import 失败）
 - **零 `@deepseek-ai/*` 硬依赖**（`@deepseek-ai/schemastery` 仅 peer 声明，供工具过滤的 `Config` 声明用；
   0.3.4 起另声明 `@deepseek-ai/dsh` peer；**0.3.10 起该 peer 为两段三元组区间
-  `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0`**（0.3.8 起为单段），
+  `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0`**（0.3.8 起为单段），
   此前为逐版本枚举——见 0.2.0-rc.2 专项与 `AGENTS.md` 规范 3）
 - **profile 补丁路径取自 `ctx.get('profileContext').patchPath`**（0.3.6 起；0.1.7+ 由 dsh 启动器提供，见 0.1.7 专项「变更 6」），无该服务时回退历史硬编码路径
 - **Client→Host 走 HTTP API**（`/connector/api/*`），不依赖动态 `host.call`
@@ -345,7 +345,7 @@ ctx 使用：`ctx.tools.register`、`ctx.subprocess.spawn`、`ctx.shellEnv.colle
 
 ### 风险点
 
-- **peer 声明用三元组区间**（**v3.3.3 起为两段**；v3.3.2 起为单段，此前 2026-08-31 起为逐版本枚举、2026-09-24/25 两次扩充）：四条 dsh peer（`@deepseek-ai/dsh` / `dsh-credentials` / `dsh-llm` / `dsh-settings`）统一为 `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0`；`cordis` `4.0.1 || 4.0.2 || 4.0.4 || 4.0.5`、schemastery `3.18.1 || 3.18.2 || 3.18.4 || 3.18.5` 仍精确枚举（两者不进版本门禁）。上界带 `-0` 是硬要求（写 `<0.2.1` 会漏放行 `0.2.1-rc.1`），见 `AGENTS.md` 规范 3。⚠️ **v3.3.2 同时收窄支持面**：`0.1.7` 线不再声明。
+- **peer 声明用三元组区间**（**v3.3.3 起为两段**；v3.3.2 起为单段，此前 2026-08-31 起为逐版本枚举、2026-09-24/25 两次扩充）：四条 dsh peer（`@deepseek-ai/dsh` / `dsh-credentials` / `dsh-llm` / `dsh-settings`）统一为 `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0`；`cordis` `4.0.1 || 4.0.2 || 4.0.4 || 4.0.5`、schemastery `3.18.1 || 3.18.2 || 3.18.4 || 3.18.5` 仍精确枚举（两者不进版本门禁）。上界带 `-0` 是硬要求（写 `<0.2.1` 会漏放行 `0.2.1-rc.1`），见 `AGENTS.md` 规范 3。⚠️ **v3.3.2 同时收窄支持面**：`0.1.7` 线不再声明。
 - **`0.1.7` 的配置迁移是"全有或全无"**：整个 settings.yaml 被一次性改名 + 逐段导入，任何一段导入失败都只留下日志、配置残留在 `settings.yaml.imported`。插件自身已通过声明 volatile `Config` 保证可导入；但其他未适配的插件仍可能触发该警告。
 - **`.volatile()` API 版本漂移**：schemastery `3.18.2`（rc.3）无此方法、`3.18.4`（0.1.7）有。若未来 rc.x 分支也被回移该方法，需重新评估守卫写法。
 - **`ctx.llm` 事件**是主要变数：`agent/request`/`agent/request-error` 的载荷结构若在 DSH 大版本调整，轮换判定需适配；但所有 handler 都走 `next()` 链，异常不会让 DSH 崩溃。
@@ -432,7 +432,7 @@ ctx 使用：`ctx.tools.register`、`ctx.subprocess.spawn`、`ctx.shellEnv.colle
 | 插件 | 版本 | 第三方依赖 | DSH 硬依赖 | 抗崩溃设计 | 最大风险点 |
 |---|---|---|---|---|---|
 | dsh-gitbash-win（归档） | 0.1.6 | 无（动态加载 5 个 @deepseek-ai/*） | `tools`/`subprocess`/`systemPrompt`/`shellEnv` | 顶层零依赖 + 动态加载 + 失败隔离 | `dsh-sandbox`（Windows ACL 上游 bug） |
-| dsh-connector | 0.3.10 | `yaml`（+ `jsdom` 懒加载；peer `schemastery` 仅 Config 声明用、`@deepseek-ai/dsh` 供版本门禁，**v0.3.10 起为两段三元组区间 `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0`**） | `webServer`（`settings`/`tools.guard`/`systemPrompt`/`profileContext` 可选） | 顶层零第三方 static import + try/catch + 可选服务失败隔离 + **遗留 `toolFilters` 一次性救援** + **CRLF 解析容错** | `ctx.webServer` API 变化 / 内置模块子路径解析崩溃（`punycode/`，0.3.3 懒加载缓解）/ 0.1.7 配置迁移漏段（0.3.4 救援）/ 补丁文件换行被外部工具改成 CRLF（0.3.6） |
+| dsh-connector | 0.3.10 | `yaml`（+ `jsdom` 懒加载；peer `schemastery` 仅 Config 声明用、`@deepseek-ai/dsh` 供版本门禁，**v0.3.10 起为两段三元组区间 `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0`**） | `webServer`（`settings`/`tools.guard`/`systemPrompt`/`profileContext` 可选） | 顶层零第三方 static import + try/catch + 可选服务失败隔离 + **遗留 `toolFilters` 一次性救援** + **CRLF 解析容错** | `ctx.webServer` API 变化 / 内置模块子路径解析崩溃（`punycode/`，0.3.3 懒加载缓解）/ 0.1.7 配置迁移漏段（0.3.4 救援）/ 补丁文件换行被外部工具改成 CRLF（0.3.6） |
 | dsh-vision-bridge（**归档**） | 0.1.12 | 无 | `tools`/`attachments`/`llm`/`credentials` | 纯静态 + 零 @deepseek-ai + 防御性编码 | `ctx.llm` API 变化 / composer 输入层变化 / Agent 路由载荷变化（`requestHeader().config`） |
 | dsh-key-fallback | 3.3.3 | `schemastery`（仅 `Config` 声明用） | `credentials`/`llm`/`settings`（`webServer`/`slots` 可选） | ESM import + `agent/*` 事件 + **包装 `credentials.resolve` 切换 key（v3.0.0 起）** + **配置双后端自动判别** + **遗留池一次性救援** + **DSH peer 版本门禁（v3.3.3 起为两段三元组区间）** + 防御性编码 | `agent/request-error` 载荷 / `credentials.resolve` 签名 / `0.1.7` 配置迁移机制 / `webServer` API 变化 |
 | dsh-archived-sessions | 0.3.11 | 无（jsonl 后端可选 import + 内置编码 fallback） | `webServer`（`sessionPersistence`/`workspaceRegistry`/`sessionQuery`/`fs`/`shell` 可选） | 路径自解析（root 由 `DSH_HOME` 推导）+ 删除目录名校验 + **`ctx.shell` 双时代能力探测** + **DSH peer 版本门禁（v0.3.11 起为两段三元组区间）** + try/catch + 可选服务失败隔离 + **删除后广播 `api-session/removed`（v0.3.10）** + **工作区记账释放（v0.3.10）** | `sessionPersistence` 路径布局 / `workspaceRegistry` 字段变化 / `ctx.shell` 抽象方法**改名**（0.3.6 双时代探测）/ 宿主同槽位撞 slot id（0.3.4 起用 `omdp-` 前缀免疫） |
@@ -999,7 +999,7 @@ key-fallback `3.3.2` **全部 ✅ 放行**。
 4. **建议**：DSH 大版本升级后，逐个验证活跃插件（connector API、vision-bridge 识图、key-fallback），
    有问题就更新对应插件版本。
 5. **本仓库现状**：`0.2.0` 线与 `0.2.1` 线适配均已落地，三个插件**声明为两段三元组区间**
-   `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0` —— 同三元组后续 rc 与正式版
+   `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0` —— 同三元组后续 rc 与正式版
    **不再需要改声明/重发包**：
    `connector` **v0.3.10**、`key-fallback` **v3.3.3**、`archived-sessions` **v0.3.11**
    （三者 2026-10-18 本轮**源码零改动**，仅改声明 + 追加 `cordis` `4.0.5` / `schemastery` `3.18.5`
