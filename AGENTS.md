@@ -1,9 +1,9 @@
 # AGENTS.md — OMDP 仓库开发规范
 
 本文档约束任何在 `D:\WorkSpace\omdp` 仓库内工作的 agent（含后续会话）。
-仓库 = `@omdp/*` 系列 DSH 插件 monorepo（当前活跃：`dsh-connector`、
-`dsh-archived-sessions`；历史归档在 `archive/`，含 2026-10-18 起停用的视觉插件
-`dsh-vision-bridge`，以及 2026-11-16 起停用的 `dsh-key-fallback`）。
+仓库 = `@omdp/*` 系列 DSH 插件 monorepo（当前活跃：`dsh-archived-sessions`；
+历史归档在 `archive/`，含 2026-10-18 起停用的视觉插件 `dsh-vision-bridge`、
+2026-11-16 起停用的 `dsh-key-fallback`，以及 2026-12-12 起停用的 `dsh-connector`）。
 
 ## 工作前提（先读再做）
 
@@ -104,9 +104,9 @@ node scripts/check-peer-gate.mjs --verbose  # 打印每个运行时版本的判�
 环境里有 `@deepseek-ai/dsh-app-boot` 时脚本会用**真门禁函数**，否则回退到等价的
 semver 谓词（并打印 semver 来源）。改完支持面后**记得同步脚本顶部的 `EXPECTED` 矩阵**，
 否则有意变更会被报成回归。
-矩阵里列的是**活跃插件**（`dsh-connector` / `dsh-archived-sessions`）；
-`dsh-key-fallback` 自 2026-11-16 归档后已移出，要用脚本复核它需按脚本里的注释
-把 archive 路径那行加回去。
+矩阵里列的是**活跃插件**（`dsh-archived-sessions`）；
+`dsh-key-fallback`（2026-11-16 归档）与 `dsh-connector`（2026-12-12 归档）都已移出，
+要用脚本复核它们需按脚本里的注释把 archive 路径那行加回去。
 
 ## 提交约定
 

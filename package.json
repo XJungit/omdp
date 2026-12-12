@@ -1,16 +1,17 @@
 {
-  "name": "@omdp/dsh-connector",
-  "version": "0.1.0",
-  "description": "Unified DeepSeek Harness connector: edit MCP servers (cordis.patch.yml) and user skills (~/.dsh/skills) from one Web UI settings page. Repository-root package: installs either via the bare git URL (the root manifest re-exports the dsh-connector/ subdir) or via github:XJungit/omdp#path:dsh-connector.",
+  "name": "@omdp/dsh-archived-sessions",
+  "version": "0.3.12",
+  "description": "Archived-sessions manager for the DeepSeek Harness web UI: list / unarchive / delete / detail from Settings. Repository-root package: installs either via the bare git URL (the root manifest re-exports the dsh-archived-sessions/ subdir) or via github:XJungit/omdp#path:dsh-archived-sessions.",
   "type": "module",
-  "main": "./dsh-connector/index.js",
+  "main": "./dsh-archived-sessions/lib/index.js",
   "exports": {
-    ".": "./dsh-connector/index.js",
-    "./client": "./dsh-connector/client.js",
+    ".": "./dsh-archived-sessions/lib/index.js",
+    "./client": "./dsh-archived-sessions/lib/client.js",
+    "./cordis.patch.yml": "./dsh-archived-sessions/cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
-    "dsh-connector",
+    "dsh-archived-sessions",
     "README.md",
     "LICENSE"
   ],
@@ -18,23 +19,21 @@
     "client": {
       "platform": "web",
       "inject": [
-        "slots"
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-settings"
       ]
     },
     "bundle": {
-      "patch": "./dsh-connector/cordis.patch.yml"
+      "patch": "./dsh-archived-sessions/cordis.patch.yml"
     }
   },
   "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
-    "mcp",
-    "skill",
+    "archived-sessions",
+    "session-management",
     "cordis"
   ],
-  "license": "MIT",
-  "dependencies": {
-    "yaml": "^2.9.0"
-  }
+  "license": "MIT"
 }

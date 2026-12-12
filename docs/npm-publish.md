@@ -1,10 +1,11 @@
 # 发布到 npm（GitHub Actions 自动发包）
 
-本仓库的活动插件（`@omdp/dsh-connector`、`@omdp/dsh-archived-sessions`）通过
+本仓库的活动插件（`@omdp/dsh-archived-sessions`）通过
 **GitHub Actions 在 push tag 时自动发布到 npm**。
 `@omdp/dsh-gitbash-win`、`@omdp/dsh-resume-stream`、`@omdp/dsh-vision-bridge`
-（**2026-10-18 归档**）与 `@omdp/dsh-key-fallback`（**2026-11-16 归档**，
-最后发行版 `3.3.4`）已停用，不再由本仓库维护或发布。
+（**2026-10-18 归档**）、`@omdp/dsh-key-fallback`（**2026-11-16 归档**，最后发行版 `3.3.4`）
+与 `@omdp/dsh-connector`（**2026-12-12 归档**，最后发行版 `0.3.11`）已停用，
+不再由本仓库维护或发布。
 本机不需要 npm 登录。
 
 ---
@@ -38,20 +39,20 @@ tag 必须写成 **`v<version>-<plugin>`**，且 version 要与该子目录 `pac
 `version` 一致 —— workflow 就是用它来决定发哪个包的：
 
 ```sh
-git tag v0.3.11-dsh-connector
-git push origin v0.3.11-dsh-connector
+git tag v0.3.13-dsh-archived-sessions
+git push origin v0.3.13-dsh-archived-sessions
 ```
 
 GitHub Actions 自动执行 `publish.yml`，**只发布这个 tag 指名的那个包**（该版本已在
 registry 上则打印 skip 后成功退出）：
-- `v<version>-dsh-connector`（也接受 `v<version>-connector`）→ `@omdp/dsh-connector`
 - `v<version>-archived-sessions`（也接受 `v<version>-dsh-archived-sessions`）→ `@omdp/dsh-archived-sessions`
 
 tag 匹配不上任何活跃包（例如忘了先升 `version` 就打 tag）⇒ **job 直接失败**，
 不会误发别的包。
 
-> `dsh-gitbash-win/`、`dsh-resume-stream/`、`dsh-vision-bridge/`（2026-10-18 归档）
-> 与 `dsh-key-fallback/`（2026-11-16 归档，最后发行版 `3.3.4`）
+> `dsh-gitbash-win/`、`dsh-resume-stream/`、`dsh-vision-bridge/`（2026-10-18 归档）、
+> `dsh-key-fallback/`（2026-11-16 归档，最后发行版 `3.3.4`）
+> 与 `dsh-connector/`（2026-12-12 归档，最后发行版 `0.3.11`）
 > 的发布步骤已随归档移除，不再由本仓库发布。
 
 到 https://github.com/XJungit/omdp/actions 看运行结果，绿色 = 发布成功。
@@ -66,10 +67,12 @@ tag 匹配不上任何活跃包（例如忘了先升 `version` 就打 tag）⇒ 
 
 ```sh
 # 必须用 #path: 指定子目录（因为多个包在同一个仓库）
-dsh plugin --profile web add github:XJungit/omdp#path:dsh-connector
 dsh plugin --profile web add github:XJungit/omdp#path:dsh-archived-sessions
-# （dsh-gitbash-win / dsh-vision-bridge / dsh-key-fallback 已归档，不再提供远程安装命令）
+# （dsh-gitbash-win / dsh-vision-bridge / dsh-key-fallback / dsh-connector 已归档，不再提供远程安装命令）
 ```
+
+> 下文「坑 1 / 坑 3」与对比表里的 `dsh-connector` 是**归档前的历史案例**，
+> 用来说明 git `#path:` 为什么会串包，不影响当前安装方式。
 
 **这不是简单的"命令长一点"——它埋着三个致命坑：**
 
@@ -129,7 +132,6 @@ dsh plugin add github:XJungit/dsh-connector      # 单独仓库，无 #path:
 ```jsonc
 // ~/.dsh/profiles/web/package.json
 "dependencies": {
-  "@omdp/dsh-connector": "^0.3.11",
   "@omdp/dsh-archived-sessions": "^0.3.12"
 }
 ```
@@ -143,7 +145,7 @@ pnpm install
 
 **为什么这更好**：
 - npm 依赖是**普通依赖**，pnpm 不会做 git `#path:` 规范化——彻底告别"串包/嵌套"问题
-- 更新 = `pnpm update @omdp/dsh-connector @omdp/dsh-archived-sessions`（标准 npm 语义）
+- 更新 = `pnpm update @omdp/dsh-archived-sessions`（标准 npm 语义）
 - **不再需要 update-omdp.ps1 脚本**（它是为 git 安装的 #path: 自愈设计的）
 - 不再有 `ERR_PNPM_IGNORED_BUILDS`（npm 装的是已打包产物，无 build 脚本）
 - `allowBuilds` 也不用配了
@@ -156,14 +158,14 @@ pnpm install
    ```sh
    # 改对应子目录 package.json 的 version，再打同名 tag
    git add -A && git commit -m "release ..."
-   git tag v0.3.11-dsh-connector
-   git push origin master && git push origin v0.3.11-dsh-connector
+   git tag v0.3.13-dsh-archived-sessions
+   git push origin master && git push origin v0.3.13-dsh-archived-sessions
    ```
 3. Actions **只发这个 tag 指名的包**（已存在则 skip 后成功退出）
 4. 本机更新：
    ```sh
    cd ~/.dsh/profiles/web
-   pnpm update @omdp/dsh-connector
+   pnpm update @omdp/dsh-archived-sessions
    ```
 
 > ✅ **2026-10-18 起，一次推多个 tag 也安全了** —— 因为每个 run 只碰自己那个包，
@@ -184,7 +186,7 @@ pnpm install
   （不一致 ⇒ 匹配失败 ⇒ job 红）。另外**一个版本号一旦被 npm 暂存占用就不能再用**，
   只能顺延到下一个 patch（见下方「暂存发布」）。
 - **tag 名**：必须匹配 `v*`（workflow 触发条件），并写成 `<version>-<plugin>`
-  （如 `v0.3.11-dsh-connector`、`v0.3.12-archived-sessions`）；
+  （如 `v0.3.13-archived-sessions`）；
   插件名带不带 `dsh-` 前缀都接受（历史 tag 两种写法都出现过）。
 - **重复发布与真实失败必须区分开**：workflow 现在先 `npm view "$name@$ver"` 探测，
   只有「确实已发布」才跳过；**任何其他失败都会让 job 明确失败**。
@@ -197,8 +199,9 @@ pnpm install
 - **provenance**：workflow 用了 `--provenance`（npm 来源证明），需要 GitHub 的
   `id-token: write` 权限（已配置）。若你的 npm 账号不支持 provenance，可去掉
   `--provenance` 参数。
-- **根 package.json**：仓库根的 `package.json` 是裸镜像（名字是
-  `@omdp/dsh-connector`），**不要发布它**——workflow 只在活跃插件子目录里 publish。
+- **根 package.json**：仓库根的 `package.json` 是裸镜像（2026-12-12 起镜像
+  `@omdp/dsh-archived-sessions`，供 `dsh plugin add github:XJungit/omdp` 裸地址安装），
+  **不要发布它**——workflow 只在活跃插件子目录里 publish。
 - **npm 新版是「暂存发布」（staged publishing）**：`npm publish` 可能先把 tarball 放进
   暂存队列并提示 `Your package is being processed and may take a few minutes to become
   available`，**版本号会被立即占用**（此时重复发布同一版本会报

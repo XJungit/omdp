@@ -28,6 +28,18 @@
 凭证快照）与本次手动回滚备份 `.credentials.yaml.bak-kfarchive-*` 里仍含这两把 key 的
 明文——它们不是「当前生效的凭据」，删 `refs` 后 DSH 不会再解析它们。
 
+## dsh-connector-0.3.11-2026-12-12T21-32-49/
+`@omdp/dsh-connector` v0.3.11 源码快照（最后一个发布版本，npm 上仍可安装）。
+**2026-12-12 主动停用**：作者决定停用并归档，后续维护集中在 `@omdp/dsh-archived-sessions`
+（不再随 tag 发布、不再出现在 `README.md` 的插件矩阵、已从
+`scripts/check-peer-gate.mjs` 的活跃矩阵移出）。
+保留原因：其中的「顶层零第三方 static import + `jsdom` 懒加载兜底」、「CRLF 容错解析」、
+「volatile `Config` / `settings.replace()` 与 `settings.yaml` 双配置后端」实现仍有参考价值
+（详见 `docs/plugin-compatibility.md` §2）。
+同期仓库/消费端清理：源码 `git mv` 至本目录（6 个文件 100% rename）；根 `package.json`
+裸镜像改为指向 `@omdp/dsh-archived-sessions`；`~/.dsh/profiles/desktop` 已卸载该包。
+（目录内另含开发期 `package-lock.json`，属未跟踪产物。）
+
 ## dsh-gitbash-win/
 Windows GitBash 兼容插件（开源参考实现，来自 `buhuikongpan/dsh-win-gitbash`）；
 作为「DSH 插件真实实现」的研读样例保留。

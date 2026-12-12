@@ -4,8 +4,9 @@
 > 已于 2026-08-25 归档，`@omdp/dsh-vision-bridge` 于 **2026-10-18 归档**
 > （源码移至 `archive/dsh-vision-bridge-0.1.12-2026-10-18T18-06-04/`，不再维护或发布）。
 > 下方对 gitbash / vision-bridge 的评估保留作为历史架构参考；
-> 当前活跃插件版本见各节标题（connector `0.3.11` / archived-sessions `0.3.12`）；
-> `key-fallback` 已于 2026-11-16 归档（最后版本 `3.3.4`）。
+> 当前活跃插件版本见各节标题（archived-sessions `0.3.12`）；
+> `key-fallback` 已于 2026-11-16 归档（最后版本 `3.3.4`），
+> `connector` 已于 2026-12-12 归档（最后版本 `0.3.11`）。
 >
 > 评估内容：各插件对 DSH（DeepSeek Harness）更新的抗崩溃能力。
 > 核心问题：DSH 更新后，插件会不会导致 DSH 崩溃？
@@ -159,7 +160,16 @@ ctx 使用：`ctx.tools.register`、`ctx.subprocess.spawn`、`ctx.shellEnv.colle
 
 ---
 
-## 2. @omdp/dsh-connector（v0.3.10）【活跃插件】
+## 2. @omdp/dsh-connector（v0.3.11）【已归档 2026-12-12】
+
+> 📦 **本节为历史记录**：该插件已于 2026-12-12 主动停用并移入
+> `archive/dsh-connector-0.3.11-2026-12-12T21-32-49/`（最后一个发布版本 `0.3.11`
+> 仍在 npm 上，但不再随 tag 发布、不再出现在根 `README.md` 的插件矩阵，也已从
+> `scripts/check-peer-gate.mjs` 的活跃矩阵中移出）。
+> 停用原因：作者决定停用并归档，后续维护集中在 `@omdp/dsh-archived-sessions`。
+> 保留本节全文，因为它的「顶层零第三方 static import + `jsdom` 懒加载兜底」、
+> 「CRLF 容错」与「双配置后端」设计仍有参考价值。
+> 下文正文为**归档前原文**（含 v0.3.10 时期的版本号表述），未逐句改写以保持历史原貌。
 
 ### 架构
 
@@ -442,7 +452,7 @@ ctx 使用：`ctx.tools.register`、`ctx.subprocess.spawn`、`ctx.shellEnv.colle
 | 插件 | 版本 | 第三方依赖 | DSH 硬依赖 | 抗崩溃设计 | 最大风险点 |
 |---|---|---|---|---|---|
 | dsh-gitbash-win（归档） | 0.1.6 | 无（动态加载 5 个 @deepseek-ai/*） | `tools`/`subprocess`/`systemPrompt`/`shellEnv` | 顶层零依赖 + 动态加载 + 失败隔离 | `dsh-sandbox`（Windows ACL 上游 bug） |
-| dsh-connector | 0.3.10 | `yaml`（+ `jsdom` 懒加载；peer `schemastery` 仅 Config 声明用、`@deepseek-ai/dsh` 供版本门禁，**v0.3.10 起为两段三元组区间 `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0`**） | `webServer`（`settings`/`tools.guard`/`systemPrompt`/`profileContext` 可选） | 顶层零第三方 static import + try/catch + 可选服务失败隔离 + **遗留 `toolFilters` 一次性救援** + **CRLF 解析容错** | `ctx.webServer` API 变化 / 内置模块子路径解析崩溃（`punycode/`，0.3.3 懒加载缓解）/ 0.1.7 配置迁移漏段（0.3.4 救援）/ 补丁文件换行被外部工具改成 CRLF（0.3.6） |
+| dsh-connector（**归档 2026-12-12**） | 0.3.11 | `yaml`（+ `jsdom` 懒加载；peer `schemastery` 仅 Config 声明用、`@deepseek-ai/dsh` 供版本门禁，**v0.3.10 起为两段三元组区间 `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0`**） | `webServer`（`settings`/`tools.guard`/`systemPrompt`/`profileContext` 可选） | 顶层零第三方 static import + try/catch + 可选服务失败隔离 + **遗留 `toolFilters` 一次性救援** + **CRLF 解析容错** | `ctx.webServer` API 变化 / 内置模块子路径解析崩溃（`punycode/`，0.3.3 懒加载缓解）/ 0.1.7 配置迁移漏段（0.3.4 救援）/ 补丁文件换行被外部工具改成 CRLF（0.3.6） |
 | dsh-vision-bridge（**归档**） | 0.1.12 | 无 | `tools`/`attachments`/`llm`/`credentials` | 纯静态 + 零 @deepseek-ai + 防御性编码 | `ctx.llm` API 变化 / composer 输入层变化 / Agent 路由载荷变化（`requestHeader().config`） |
 | dsh-key-fallback（**归档 2026-11-16**） | 3.3.4 | `schemastery`（仅 `Config` 声明用） | `credentials`/`llm`/`settings`（`webServer`/`slots` 可选） | ESM import + `agent/*` 事件 + **包装 `credentials.resolve` 切换 key（v3.0.0 起）** + **配置双后端自动判别** + **遗留池一次性救援** + **DSH peer 版本门禁（3.3.4 起为三段三元组区间）** + 防御性编码 | `agent/request-error` 载荷 / `credentials.resolve` 签名 / `0.1.7` 配置迁移机制 / `webServer` API 变化 |
 | dsh-archived-sessions | 0.3.11 | 无（jsonl 后端可选 import + 内置编码 fallback） | `webServer`（`sessionPersistence`/`workspaceRegistry`/`sessionQuery`/`fs`/`shell` 可选） | 路径自解析（root 由 `DSH_HOME` 推导）+ 删除目录名校验 + **`ctx.shell` 双时代能力探测** + **DSH peer 版本门禁（v0.3.11 起为两段三元组区间）** + try/catch + 可选服务失败隔离 + **删除后广播 `api-session/removed`（v0.3.10）** + **工作区记账释放（v0.3.10）** | `sessionPersistence` 路径布局 / `workspaceRegistry` 字段变化 / `ctx.shell` 抽象方法**改名**（0.3.6 双时代探测）/ 宿主同槽位撞 slot id（0.3.4 起用 `omdp-` 前缀免疫） |
@@ -462,7 +472,7 @@ DSH `0.1.7` 引入多处**破坏性变更**，本仓库插件已按"优先双版
 | 插件 | 门禁影响 | 处理 |
 |---|---|---|
 | dsh-key-fallback（**归档 2026-11-16**） | **原 v3.1.7 被跳过**（3/3 peer 不含 `0.1.7-rc.1`） | v3.2.0 追加 `0.1.7-rc.1`（credentials/llm/settings）与 cordis `4.0.4`、schemastery `3.18.4`；v3.2.1 追加遗留池救援；v3.2.2 追加 `@deepseek-ai/dsh` peer `0.1.7-rc.1`；v3.2.3 追加 rc.2（dsh/credentials/llm/settings 四条枚举同步扩充）；v3.2.4 追加 `0.2.0-rc.1`（同四条）；v3.3.0 删冗余 `process.env` 写入 + 修 `activeRef` 显示 + 加卸载还原；v3.3.1 文档更正（v3.3.0 曾误称「换 key 从未生效」，实为 `credentials.resolve` 包装自 v3.0.0 起一直有效）；**v3.3.2 四条 peer 改用三元组区间 `>=0.2.0-rc.1 <0.2.1-0`（同时收窄：不再声明 0.1.7 线）** |
-| dsh-connector | **原不受门禁**（peer 只有 schemastery，非 `dsh-*`） | import 期崩溃需修 ⇒ v0.3.3；v0.3.4 **主动纳入门禁**（新增 `@deepseek-ai/dsh` peer）；v0.3.5 追加 rc.2；v0.3.6 修 CRLF 解析 + `profileContext` 补丁路径；v0.3.7 追加 `0.2.0-rc.1`；**v0.3.8 改用三元组区间（同时收窄：不再声明 0.1.7 线）** |
+| dsh-connector（**归档 2026-12-12**） | **原不受门禁**（peer 只有 schemastery，非 `dsh-*`） | import 期崩溃需修 ⇒ v0.3.3；v0.3.4 **主动纳入门禁**（新增 `@deepseek-ai/dsh` peer）；v0.3.5 追加 rc.2；v0.3.6 修 CRLF 解析 + `profileContext` 补丁路径；v0.3.7 追加 `0.2.0-rc.1`；**v0.3.8 改用三元组区间（同时收窄：不再声明 0.1.7 线）** |
 | dsh-archived-sessions | **原不受门禁**（peer 只有 cordis） | `ctx.shell.run()` 移除导致删除失效 ⇒ v0.3.5（追加 cordis `4.0.4` 枚举）、v0.3.6 双时代自适应 + **主动纳入门禁**；v0.3.7 追加 rc.2；v0.3.8 追加 `0.2.0-rc.1`；**v0.3.9 改用三元组区间（同时收窄：不再声明 0.1.7 线）** |
 | dsh-vision-bridge（归档） | **不受门禁**（无 dsh peer） | 无需改动 |
 
@@ -1006,19 +1016,20 @@ key-fallback `3.3.2` **全部 ✅ 放行**。
 1. **活跃插件都不会导致 DSH 崩溃**——这是共同的硬保证（架构设计使然）；`0.1.7` 的门禁机制同样只"跳过 bundle"而非崩溃。
 2. **最坏情况**：DSH 大版本更新后，某个插件功能不可用/降级，需适配更新插件版本（不是 DSH 的问题）。
 3. **相互隔离**：任一插件失效，不影响其他插件和 DSH 本体。
-4. **建议**：DSH 大版本升级后，逐个验证活跃插件（connector API、archived-sessions 归档列表/删除），
+4. **建议**：DSH 大版本升级后，逐个验证活跃插件（archived-sessions 归档列表/删除），
    有问题就更新对应插件版本。
 5. **本仓库现状**：`0.2.0` / `0.2.1` / `0.2.2` 线适配均已落地，两个活跃插件**声明为三段三元组区间**
    `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0` —— 同三元组后续 rc 与正式版
    **不再需要改声明/重发包**：
-   `connector` **v0.3.11**、`archived-sessions` **v0.3.12**（两者 2026-11-09 本轮**源码零改动**，
+   `archived-sessions` **v0.3.12**（该版本 2026-11-09 **源码零改动**，
    仅改声明 + 追加版本枚举；声明演进的完整记录见 §2 / §5 标题下的历史版本说明，
    以及下方「DSH 0.2.1 兼容性专项（2026-10-18，跨三元组核查）」）。
    ⚠️ 累计共识：活跃插件**只承诺 `0.2.0` / `0.2.1` / `0.2.2` 线**，`0.1.7` 线不再声明——
-   需要在 0.1.7 上运行请用 connector `0.3.7` / archived-sessions `0.3.8`。
+   需要在 0.1.7 上运行请用 archived-sessions `0.3.8`。
    📦 视觉插件 `@omdp/dsh-vision-bridge` 已于 2026-10-18 归档；多 key 轮换插件
-   `@omdp/dsh-key-fallback` 已于 2026-11-16 归档（**原因：需求消失**，非被原生能力取代），
-   两者均不再列入活跃插件。
+   `@omdp/dsh-key-fallback` 已于 2026-11-16 归档（**原因：需求消失**，非被原生能力取代）；
+   MCP + Skills 管理插件 `@omdp/dsh-connector` 已于 2026-12-12 归档（维护重心转向 archived-sessions）。
+   三者均不再列入活跃插件。
    ⚠️ 注意 cron：**抽象服务的「新增方法」兼容、「移除方法」不兼容**（`ctx.shell` 的 `run`→`execute` 是典型：
    改名而非别名），以及**宿主解析器缺陷会在插件 import 期放大**——这两类都不体现在 `.d.ts` 的
    「删除行」比对里，需靠真实运行时报错定位。另一类盲区是**版本相关的新机制**：`evaluatePluginCompatibility`

@@ -67,8 +67,11 @@ const EXPECTED = {
 };
 
 const PLUGINS = [
-  ["dsh-connector", "@omdp/dsh-connector"],
   ["dsh-archived-sessions", "@omdp/dsh-archived-sessions"],
+  // `@omdp/dsh-connector` 已于 2026-12-12 归档（源码在
+  // `archive/dsh-connector-0.3.11-2026-12-12T21-32-49/`，最后发行版 0.3.11），
+  // 不再随 tag 发布、也不再参与本矩阵。需要复核它时把下面这行加回来即可：
+  // ["archive/dsh-connector-0.3.11-2026-12-12T21-32-49", "@omdp/dsh-connector"],
   // `@omdp/dsh-key-fallback` 已于 2026-11-16 归档（源码在
   // `archive/dsh-key-fallback-3.3.4-2026-11-16T13-45-30/`，最后发行版 3.3.4），
   // 不再随 tag 发布、也不再参与本矩阵。需要复核它时把下面这行加回来即可：

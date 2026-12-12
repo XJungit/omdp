@@ -20,9 +20,10 @@ jobs:
           registry-url: https://registry.npmjs.org/
 
       # 只发布「本 tag 所指名的那一个包」（`v<version>-<plugin>`，例如
-      # `v0.3.10-dsh-connector`）。归档插件在 `archive/` 下，永不在这里发布：
+      # `v0.3.13-dsh-archived-sessions`）。归档插件在 `archive/` 下，永不在这里发布：
       # `dsh-vision-bridge` 已于 2026-10-18 停用，最后发行版是 0.1.12；
-      # `dsh-key-fallback` 已于 2026-11-16 停用，最后发行版是 3.3.4。
+      # `dsh-key-fallback` 已于 2026-11-16 停用，最后发行版是 3.3.4；
+      # `dsh-connector` 已于 2026-12-12 停用，最后发行版是 0.3.11。
       #
       # 为什么改成「一个 run 只发一个包」，而不是遍历全部包：
       # `on: push: tags` 是每个 tag 一个 run，推 N 个 tag 就起 N 个并发 run。
@@ -46,10 +47,10 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
           target=""
-          for dir in dsh-connector dsh-archived-sessions; do
+          for dir in dsh-archived-sessions; do
             name=$(node -p "require('./$dir/package.json').name")
             ver=$(node -p "require('./$dir/package.json').version")
-            short="${name#@omdp/}"   # @omdp/dsh-connector -> dsh-connector
+            short="${name#@omdp/}"   # @omdp/dsh-archived-sessions -> dsh-archived-sessions
             bare="${short#dsh-}"     # -> connector（历史 tag 两种写法都出现过）
             if [ "$tag" = "v$ver-$short" ] || [ "$tag" = "v$ver-$bare" ]; then
               target="$dir"
@@ -57,7 +58,7 @@ jobs:
             fi
           done
           if [ -z "$target" ]; then
-            echo "::error::tag '$tag' 未匹配任何活跃包的 <version>-<plugin>；期望形如 v0.3.11-dsh-connector / v0.3.12-archived-sessions。请先升 package.json 的 version 再打 tag。"
+            echo "::error::tag '$tag' 未匹配任何活跃包的 <version>-<plugin>；期望形如 v0.3.13-dsh-archived-sessions。请先升 package.json 的 version 再打 tag。"
             exit 1
           fi
           name=$(node -p "require('./$target/package.json').name")
