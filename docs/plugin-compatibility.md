@@ -4,7 +4,7 @@
 > 已于 2026-08-25 归档，`@omdp/dsh-vision-bridge` 于 **2026-10-18 归档**
 > （源码移至 `archive/dsh-vision-bridge-0.1.12-2026-10-18T18-06-04/`，不再维护或发布）。
 > 下方对 gitbash / vision-bridge 的评估保留作为历史架构参考；
-> 当前活跃插件版本见各节标题（archived-sessions `0.3.12`）；
+> 当前活跃插件版本见各节标题（archived-sessions `0.3.13`）；
 > `key-fallback` 已于 2026-11-16 归档（最后版本 `3.3.4`），
 > `connector` 已于 2026-12-12 归档（最后版本 `0.3.11`）。
 >
@@ -387,14 +387,14 @@ ctx 使用：`ctx.tools.register`、`ctx.subprocess.spawn`、`ctx.shellEnv.colle
 
 ---
 
-## 5. @omdp/dsh-archived-sessions（v0.3.10）【活跃插件】
+## 5. @omdp/dsh-archived-sessions（v0.3.13）【活跃插件】
 
 > fork 自 `@muwinds/dsh-archived-sessions` 0.2.0。上游在 DSH 0.1.5-rc.1 下损坏（见下方风险点），作者已一个月未维护，2026-09-10 决定 fork 并入 omdp。
 
 ### 架构
 
 - **ESM bundle**：`lib/index.js` 为 `type: module`（`main`/`exports` → `./lib/index.js`），`inject: ['webServer']` 注册 `/dsh-archived/*` 前缀 HTTP 路由。
-- **Host 依赖**：`workspaceRegistry`（读/写 `archivedSessionIds`）、`sessionPersistence`（`list()` 快照）、`sessionQuery`（标题/详情）、`fs`（目录体积）、`shell`（删目录，danger-full-access 策略）、`sessions`/`agents`（活动/运行态）、`storageDomain`（注册表写入兜底）。
+- **Host 依赖**：`workspaceRegistry`（读 `archivedSessionIds`；0.2.3+ 用公开 `unarchiveSession()` 写、旧版回退直写 state）、`sessionPersistence`（`list()` 快照）、`sessionQuery`（标题/详情）、`fs`（目录体积）、`shell`（删目录，danger-full-access 策略）、`sessions`/`agents`（活动/运行态）、`storageDomain`（注册表写入兜底）。
 - **Client**: 设置页 `Settings → 归档会话管理`，经 `slots.inject('settings.section')` + `slots.register` 注册（自 0.3.4 起 `id: 'omdp-archived-sessions'`（原名 `archived-sessions`，因与 DSH 0.1.6 内置项撞名而改）, `order: 30`）。
 - **能力**：列表/释放/删除（两步确认）/详情；**按树删除**（`parentSession` 子树一并删，修 issue #2）；**孤儿清理**（`/orphans` 列表 + `/sweep` 清理父会话已不在盘的子会话）。
 
@@ -403,7 +403,7 @@ ctx 使用：`ctx.tools.register`、`ctx.subprocess.spawn`、`ctx.shellEnv.colle
 | 接口 | 说明 | 变更风险 |
 |---|---|---|
 | `ctx.sessionPersistence`（`ctx.get` 可选） | `list()` 返回 `SessionPersistenceSnapshot[]`（`{header, revision, eventCount?, sizeBytes?}`） | **高**——0.1.5-rc.1 移除抽象 `locate()`，本 fork 已改用 JSONL 后端同款路径编码自解析 |
-| `ctx.workspaceRegistry`（`ctx.get` 可选） | `archivedSessionIds` + `setState`（归档集合读写） | 中（字段/方法若变需适配） |
+| `ctx.workspaceRegistry`（`ctx.get` 可选） | `archivedSessionIds` + `unarchiveSession()`（0.2.3+，走串行写链）/ `setState`（旧版兜底） | 中（字段/方法若变需适配） |
 | `ctx.sessionQuery`（`ctx.get` 可选） | `readTitleSnapshots` / `readSession`（标题与详情） | 低–中 |
 | `ctx.webServer`（`inject` 硬依赖） | `/dsh-archived/*` HTTP API | 中（缺失则设置页不可用） |
 | `ctx.fs` / `ctx.shell`（`ctx.get` 可选） | 目录体积计算 / 删目录（danger-full-access） | **中**——`ctx.shell` 的 `run()` 在 0.1.7 已移除（只剩 `resolve`/`execute`/`result()`）；0.3.6 起**运行期探测双时代**：`execute()` 优先（0.1.7+，需 `await execution.result()`），否则回退 `run()`（≤0.1.6） |
@@ -414,7 +414,7 @@ ctx 使用：`ctx.tools.register`、`ctx.subprocess.spawn`、`ctx.shellEnv.colle
 - **路径解析是最大变数**：0.1.5-rc.1 抽象服务移除 `locate()`，本 fork 按 DSH JSONL 后端同款编码（`encodeSegment`：保留 `[A-Za-z0-9._-]`，其余 `~XXXX`；`projectKey`：`/\:` → `-`）自行拼 `session-<uuid>` 目录；已用真实磁盘核对（67 条归档 → 1 条存在 66 条缺失，与盘一致）。若 DSH 改目录布局（如文件名/代际），列表可能再出现「文件缺失」——但**删除安全护栏**（目录名必须是会话目录才允许删）保证不会误删。
 - **上游 0.2.0 损坏根因**（本 fork 已修）：`list()` 返回快照数组后按裸 header 取 `header.id` → undefined；`locate(header)` 返回 undefined → `.path` 抛 TypeError 被 catch 吞 → `no-artifact` 分支 → 全列表「文件缺失」+ 删除退化为仅移除归档标记。
 - **删除是危险操作**：有 `assertSessionDirName` 校验（只删 `session-<uuid>` 或裸 UUID 目录）+ 运行中会话拒绝删除 + 两步确认；孤儿清理单独确认。
-- **peer 声明**：`@deepseek-ai/cordis` 精确枚举 `4.0.1 || 4.0.2 || 4.0.4`（0.3.5 起追加 `4.0.4`，即 0.1.7 自带版本）；0.3.6 起追加 `@deepseek-ai/dsh` peer（逐版本枚举，0.3.7 为 `0.1.7-rc.1 || 0.1.7-rc.2`，见 0.1.7 专项「变更 1」——注意这使本插件在 0.1.7+ 上**纳入门禁**）。`@deepseek-ai/dsh-session-persistence-jsonl` **不声明为 peer**——它只随 DSH 自带（profile 未直装，profile 是 `autoInstallPeers:false`），硬声明会引入 pnpm 解析摩擦，改用可选 `import()` + 内置路径编码 fallback。
+- **peer 声明**：`@deepseek-ai/cordis` 精确枚举 `4.0.1 || 4.0.2 || 4.0.4 || 4.0.5 || 4.1.0 || 4.2.0`（0.3.5 起追加 `4.0.4`，0.3.11 加 `4.0.5`、0.3.12 加 `4.1.0`、0.3.13 加 `4.2.0`）；0.3.6 起追加 `@deepseek-ai/dsh` peer（逐版本枚举 → 0.3.9 起三元组区间；0.3.11/0.3.12/0.3.13 分别追加 `0.2.1`/`0.2.2`/`0.3.0` 段，现为四段）。`@deepseek-ai/dsh-session-persistence-jsonl` **不声明为 peer**——它只随 DSH 自带（profile 未直装，profile 是 `autoInstallPeers:false`），硬声明会引入 pnpm 解析摩擦，改用可选 `import()` + 内置路径编码 fallback。
 - **发布事故教训（0.3.0 → 0.3.1）**：0.3.0 的 npm tarball **只有 4 个文件、没有 `lib/`**（仓库 `.gitignore` 的 `**/lib/` 规则把 fork 的源码目录整个忽略了，`git add -A` 静默跳过 → CI checkout 里就没有源码 → 打包自然没有），安装后插件加载失败会拖垮 DSH。修复：`.gitignore` 加例外（`!dsh-archived-sessions/lib/` + `!dsh-archived-sessions/lib/**`，两行缺一不可——git 无法重新包含仍被忽略的目录下的文件）。**发布前必须验证 tarball 内容**（`npm pack` 后 `tar -tzf` 核对文件清单）。
 - **fork 遗留清理（0.3.2）**：client 半区的模块 id 漏改成新包名（`@muwinds/...` → `@omdp/...`），浏览器按包名找不到模块、设置页不渲染；会话根目录原先是硬编码本机路径，已改为由 `DSH_HOME` 推导（`<DSH_HOME>/sessions`，缺省 `~/.dsh/sessions`）。教训：fork 一个包后要**全量 grep 旧包名**（`muwinds` 等），模块 id、注释、文档、硬编码路径都要过一遍——`sessionPersistence` 服务公开面（create/open/flush/stat/list）**不含 root**，路径只能从环境推导。
 - **混合分隔符路径回归（0.3.3）**：0.3.2 的 `DSH_HOME` 推导把 Windows 根拼成**混合分隔符**路径（`C:\Users\xj\.dsh/sessions/...`），而删除前校验 `assertSessionDirName` 的 basename 提取对混合分隔符失效（先按 `/` 切再按 `\` 切 → 名字被切成残缺片段），**所有删除被"拒绝删除非会话目录"拦截**。修复：basename 用分隔符感知切分（`split(/[\\/]/)` 取末段）+ root 统一 `/`。教训：**Windows 上拼接路径要统一分隔符**，basename 提取不要链式 `lastIndexOf` 两种分隔符，直接按分隔符整体切分。
@@ -442,6 +442,7 @@ ctx 使用：`ctx.tools.register`、`ctx.subprocess.spawn`、`ctx.shellEnv.colle
 | DSH `0.1.7-rc.2` | ✅ 不崩：0.3.7 追加 peer 枚举 rc.2（代码零改动）。依据：`dsh-shell` 的 `lib/` 在 rc.1→rc.2 **逐字节零变化**（本插件唯一 shell 依赖面）；rc.2 门禁放行；scratch profile（`dsh@0.1.7-rc.2` + 0.3.6 + 豁免）**真机删除实测通过**（`{"ok":true}` + 磁盘目录消失 + 归档集合清空） |
 | DSH 大版本 | ✅ DSH 不崩；`sessionPersistence`/`workspaceRegistry` 若变，需适配路径解析/归档集合 |
 | DSH `0.2.0-rc.1` | ✅ 不崩：0.3.8 追加 peer 枚举 `0.2.0-rc.1`（代码零改动）。依据：`dsh-shell`（本插件唯一 shell 依赖面，`execute`/`resolve`/`result` 三件套）与 `dsh-session` 既有导出在 `0.1.7-rc.2 → 0.2.0-rc.1` **全保留**——`dsh-session` 的 5 个变化文件为**附加式**（新增 `ToolCallRecovery`/`TOOL_NOT_STARTED`/`TOOL_OUTCOME_UNKNOWN`，`SessionStore`/`readTitleSnapshots`/`readSession` 未动）；门禁对旧声明判拦截、新声明判放行；沙箱真机装配入树 |
+| DSH `0.3.0-rc.1` | ✅ 不崩：0.3.13 追加第四段区间 `>=0.3.0-rc.1 <0.3.1-0`。真门禁 `evaluatePluginCompatibility` 26/26 符合预期；逐服务核对 `workspaceRegistry` / `sessionPersistence` / `sessionQuery` / `sessions` / `fs` / `shell` / `sandboxPolicy` / `storageDomain` / `webServer` 全部保留；一处代码适配（优先 `unarchiveSession()`）。⚠️ 客户端 `ctx.sessions.refresh()` 已移除，插件原有 feature-detect 会静默降级，主路径 `api-session/removed` 不受影响 |
 | `sessionPersistence` 版本漂移 | ✅ 列表/删除优雅降级（无路径则只清归档标记），不会误删 |
 | 服务缺失 | ✅ 设置页不显示/操作降级，不崩溃 |
 
@@ -455,7 +456,7 @@ ctx 使用：`ctx.tools.register`、`ctx.subprocess.spawn`、`ctx.shellEnv.colle
 | dsh-connector（**归档 2026-12-12**） | 0.3.11 | `yaml`（+ `jsdom` 懒加载；peer `schemastery` 仅 Config 声明用、`@deepseek-ai/dsh` 供版本门禁，**v0.3.10 起为两段三元组区间 `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0`**） | `webServer`（`settings`/`tools.guard`/`systemPrompt`/`profileContext` 可选） | 顶层零第三方 static import + try/catch + 可选服务失败隔离 + **遗留 `toolFilters` 一次性救援** + **CRLF 解析容错** | `ctx.webServer` API 变化 / 内置模块子路径解析崩溃（`punycode/`，0.3.3 懒加载缓解）/ 0.1.7 配置迁移漏段（0.3.4 救援）/ 补丁文件换行被外部工具改成 CRLF（0.3.6） |
 | dsh-vision-bridge（**归档**） | 0.1.12 | 无 | `tools`/`attachments`/`llm`/`credentials` | 纯静态 + 零 @deepseek-ai + 防御性编码 | `ctx.llm` API 变化 / composer 输入层变化 / Agent 路由载荷变化（`requestHeader().config`） |
 | dsh-key-fallback（**归档 2026-11-16**） | 3.3.4 | `schemastery`（仅 `Config` 声明用） | `credentials`/`llm`/`settings`（`webServer`/`slots` 可选） | ESM import + `agent/*` 事件 + **包装 `credentials.resolve` 切换 key（v3.0.0 起）** + **配置双后端自动判别** + **遗留池一次性救援** + **DSH peer 版本门禁（3.3.4 起为三段三元组区间）** + 防御性编码 | `agent/request-error` 载荷 / `credentials.resolve` 签名 / `0.1.7` 配置迁移机制 / `webServer` API 变化 |
-| dsh-archived-sessions | 0.3.11 | 无（jsonl 后端可选 import + 内置编码 fallback） | `webServer`（`sessionPersistence`/`workspaceRegistry`/`sessionQuery`/`fs`/`shell` 可选） | 路径自解析（root 由 `DSH_HOME` 推导）+ 删除目录名校验 + **`ctx.shell` 双时代能力探测** + **DSH peer 版本门禁（v0.3.11 起为两段三元组区间）** + try/catch + 可选服务失败隔离 + **删除后广播 `api-session/removed`（v0.3.10）** + **工作区记账释放（v0.3.10）** | `sessionPersistence` 路径布局 / `workspaceRegistry` 字段变化 / `ctx.shell` 抽象方法**改名**（0.3.6 双时代探测）/ 宿主同槽位撞 slot id（0.3.4 起用 `omdp-` 前缀免疫） |
+| dsh-archived-sessions | 0.3.13 | 无（jsonl 后端可选 import + 内置编码 fallback） | `webServer`（`sessionPersistence`/`workspaceRegistry`/`sessionQuery`/`fs`/`shell` 可选） | 路径自解析（root 由 `DSH_HOME` 推导）+ 删除目录名校验 + **`ctx.shell` 双时代能力探测** + **DSH peer 版本门禁（v0.3.13 起为四段三元组区间）** + try/catch + 可选服务失败隔离 + **删除后广播 `api-session/removed`（v0.3.10）** + **工作区记账释放（v0.3.10）** | `sessionPersistence` 路径布局 / `workspaceRegistry` 字段变化 / `ctx.shell` 抽象方法**改名**（0.3.6 双时代探测）/ 宿主同槽位撞 slot id（0.3.4 起用 `omdp-` 前缀免疫） |
 
 ## DSH 0.1.7 兼容性专项（2026-09-24）
 
@@ -1018,13 +1019,13 @@ key-fallback `3.3.2` **全部 ✅ 放行**。
 3. **相互隔离**：任一插件失效，不影响其他插件和 DSH 本体。
 4. **建议**：DSH 大版本升级后，逐个验证活跃插件（archived-sessions 归档列表/删除），
    有问题就更新对应插件版本。
-5. **本仓库现状**：`0.2.0` / `0.2.1` / `0.2.2` 线适配均已落地，两个活跃插件**声明为三段三元组区间**
-   `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0` —— 同三元组后续 rc 与正式版
+5. **本仓库现状**：`0.2.0` / `0.2.1` / `0.2.2` / `0.3.0` 线适配均已落地，唯一活跃插件**声明为四段三元组区间**
+   `>=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0 || >=0.3.0-rc.1 <0.3.1-0` —— 同三元组后续 rc 与正式版
    **不再需要改声明/重发包**：
-   `archived-sessions` **v0.3.12**（该版本 2026-11-09 **源码零改动**，
-   仅改声明 + 追加版本枚举；声明演进的完整记录见 §2 / §5 标题下的历史版本说明，
-   以及下方「DSH 0.2.1 兼容性专项（2026-10-18，跨三元组核查）」）。
-   ⚠️ 累计共识：活跃插件**只承诺 `0.2.0` / `0.2.1` / `0.2.2` 线**，`0.1.7` 线不再声明——
+   `archived-sessions` **v0.3.13**（该版本 2026-12-12 含一处 0.3.0 适配：
+   `unarchiveSession()` 优先；其余为声明 + 版本枚举；声明演进记录见 §5 与
+   「DSH 0.3.0 兼容性专项（2026-12-12）」）。
+   ⚠️ 累计共识：活跃插件**只承诺 `0.2.0` / `0.2.1` / `0.2.2` / `0.3.0` 线**，`0.1.7` 线不再声明——
    需要在 0.1.7 上运行请用 archived-sessions `0.3.8`。
    📦 视觉插件 `@omdp/dsh-vision-bridge` 已于 2026-10-18 归档；多 key 轮换插件
    `@omdp/dsh-key-fallback` 已于 2026-11-16 归档（**原因：需求消失**，非被原生能力取代）；
@@ -1196,3 +1197,54 @@ manager, then retry the installation or restart dsh. Exact-version exemption: no
 从 `.github/workflows/publish.yml` 的发布循环移除、`AGENTS.md` / 根 `README.md` /
 本文档 / `docs/npm-publish.md` 同步标注。
 npm 上的 `@omdp/dsh-vision-bridge@0.1.12` **保留可安装**，不再发新版本。
+
+---
+
+## DSH 0.3.0 兼容性专项（2026-12-12，跨三元组核查）
+
+**目标版本**：`0.3.0-rc.1`（桌面端；`cordis_inspect` 的 `Runtime.getVersion` 实测）。
+**起点**：`0.2.2-rc.1`（本仓库上一轮实测下界）。按 `docs/upgrade-guide` 逐相邻版本阅读：
+`v0.2.3-alpha.1`（Node 24.22.3+）、`v0.2.3-alpha.2`（client 包动态化 / React 19 / `useTheme` 标准 prop /
+list-item roots）、`v0.2.3-alpha.3`（`ctx.emit()` 错误隔离 / `dsh-session-store`）、
+`v0.2.3-alpha.4`（`sessionActivities` → `sessionPanelActivities` 等）、`v0.3.0-alpha.1`
+（移除 `dsh-client-ui-rewind`）。
+
+### 核查方法（四层）
+
+1. **真门禁函数**：用运行中的 Electron 运行时加载 `@deepseek-ai/dsh-app-boot` 的
+   `evaluatePluginCompatibility()`，对 `scripts/check-peer-gate.mjs` 的 26 项矩阵全部符合预期
+   （`0.3.0-rc.1` 放行；`0.3.0-alpha.1` / `0.3.1-0` / `0.3.1-rc.1` / `0.4.0-rc.1` 拦截）。
+2. **逐服务合同核对**：`cordis_inspect` 的 `Service.listService` + 安装目录 `src/*.ts` 源码对照。
+3. **客户端槽位/服务核对**：`cordis_inspect` 的 client `Service.listService` + `ui-settings` 槽位声明。
+4. **事件白名单核对**：`@deepseek-ai/dsh-api-remotes/src/remote-events.ts` 仍含 `api-session/removed`。
+
+### 逐项结论
+
+| 消费面 | 0.3.0-rc.1 状态 | 处置 |
+|---|---|---|
+| `workspaceRegistry.archivedSessionIds` / `list()` / `entity.detachSession()` | ✅ 保留 | 无 |
+| `workspaceRegistry.unarchiveSession()` | ✅ **0.2.3+ 新增公开方法**；`setState` 变 `private` 且绕过串行写链 | **改为优先调用公开方法**，旧运行时回退直写 state |
+| `sessionPersistence.list()` | ✅ `SessionPersistenceSnapshot{header, revision, sizeBytes?}` 不变 | 无 |
+| `sessionQuery.readTitleSnapshots` / `readSession` | ✅ 保留（返回结构不变） | 无 |
+| `sessions.get(id)` / `store.get(id).detach()` | ✅ `get` 公开；`store` 为 TS private 但运行时仍在，`SessionEntry.detach` 仍在 | 无（私有面，后续版本若变再改公开路径） |
+| `fs.resolve` / `stat` / `listDir` / `processPath` | ✅ 全部保留 | 无 |
+| `shell.resolve` / `execute` / `execution.result()` | ✅ 保留；`run` 已彻底移除 | 0.3.6 的双时代探测已覆盖 |
+| `sandboxPolicy.resolve({mode})` | ✅ `SandboxPolicyRequest.mode` 保留 | 无 |
+| `storageDomain.get('workspace').global.set` | ✅ `Domain.global` 保留 | 无（仅旧版兜底路径用） |
+| `webServer.register({kind:'prefix', path, handler})` | ✅ 签名不变 | 无 |
+| `ctx.emit('api-session/removed', id)` | ✅ 事件仍在，且在 `remote-events` 白名单 | 无 |
+| client `settings.section` 槽位 + `slots`/`sessions`/`workspaces`/`timer` 服务 | ✅ 全部存在 | 无 |
+| client `ctx.sessions.refresh()` | ❌ **已移除**（0.3.0 的 `sessions` 服务无此方法） | 插件原本就 feature-detect + 静默 no-op；主路径 `api-session/removed` 不受影响（已知降级） |
+| React 运行时 | React 19（`createElement` + hooks） | 无（未使用任何被移除 API） |
+| 客户端包 `dsh.client.inject`（`client-ui-slots` / `client-ui-settings`） | ✅ 两包仍在，包根在浏览器仍可 require | 无 |
+
+### 结论
+
+- `@omdp/dsh-archived-sessions` 在 `0.3.0-rc.1` 上**不会导致 DSH 崩溃**，列表/释放/删除主链路
+  所需的 Host 服务全部保留。
+- 唯一代码适配：`removeFromArchiveSet()` 优先 `workspaceRegistry.unarchiveSession()`（0.2.3+），
+  仅在旧运行时回退到直接写 domain state。
+- 已知降级：客户端 `ctx.sessions.refresh()` 在 0.3.0 不存在 —— 插件的兜底刷新不执行，
+  但 Host 的 `api-session/removed` 事件仍是主路径，删除后行会正常消失。
+- ⚠️ 本专项为**源码/契约级**核查 + 真门禁矩阵；发布后仍需在真实桌面 profile 上做一次
+  「打开设置页 → 列表 → 删除一个测试归档会话」的端到端操作。

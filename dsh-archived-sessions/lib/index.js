@@ -191,9 +191,21 @@ async function removeDir(ctx, dirPath) {
 async function removeFromArchiveSet(ctx, sessionId) {
   const registry = ctx.get("workspaceRegistry");
   if (!registry) throw new Error("workspace registry unavailable");
-  if (!registry.state || typeof registry.state !== "object") throw new Error("workspace registry is not started");
-  const current = registry.archivedSessionIds;
+  let current;
+  try {
+    current = registry.archivedSessionIds;
+  } catch (e) {
+    throw new Error("workspace registry is not started");
+  }
   if (!Array.isArray(current) || !current.includes(sessionId)) return false;
+  // DSH 0.2.3+ exposes a public `unarchiveSession()` that runs through the
+  // registry's serialized write chain. `setState` is private in 0.3.0 and
+  // bypasses that chain, so prefer the public method whenever it exists.
+  if (typeof registry.unarchiveSession === "function") {
+    await registry.unarchiveSession(sessionId);
+    return true;
+  }
+  if (!registry.state || typeof registry.state !== "object") throw new Error("workspace registry is not started");
   const next = current.filter((id) => id !== sessionId);
   const state = Object.assign({}, registry.state, { archivedSessionIds: next });
   if (typeof registry.setState === "function") {

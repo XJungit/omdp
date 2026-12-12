@@ -1,6 +1,6 @@
 {
   "name": "@omdp/dsh-archived-sessions",
-  "version": "0.3.12",
+  "version": "0.3.13",
   "description": "Archived-sessions manager for the DeepSeek Harness web UI: list / unarchive / delete / detail from Settings. Repository-root package: installs either via the bare git URL (the root manifest re-exports the dsh-archived-sessions/ subdir) or via github:XJungit/omdp#path:dsh-archived-sessions.",
   "type": "module",
   "main": "./dsh-archived-sessions/lib/index.js",
