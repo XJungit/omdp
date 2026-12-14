@@ -45,8 +45,10 @@ Windows GitBash 兼容插件（开源参考实现，来自 `buhuikongpan/dsh-win
 作为「DSH 插件真实实现」的研读样例保留。
 
 ## resume-stream/
-`@omdp/dsh-resume-stream` 先前发布版本的源码快照（含 mock server 与单元测试）。
-最新发布见根目录 `dsh-resume-stream/`（当前活跃）。
+`@omdp/dsh-resume-stream` 的 v1.0.14 源码快照（原独立仓库 `XJungit/resume-stream` 的最终状态）。
+**2026-12-14 归档**：原独立 GitHub 仓库已删除，内容（含 `.github/workflows/publish.yml`、
+`repo-history.bundle` 全 62 个提交历史、本地开发期 `test/`）并入本目录；npm 上 1.0.0–1.0.14
+仍可安装。详见 `resume-stream/REPO-ARCHIVE.md`。
 
 ## key-fallback-v1.0.7-2026-08-26T04-18-34/
 `@omdp/dsh-key-fallback` v1.0.7 发布版本源码快照（**开发期快照**，与上方的

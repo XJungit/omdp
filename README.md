@@ -24,7 +24,7 @@ omdp/
 │   └── README.md
 ├── archive/             # archived plugins retained for historical reference
 │   ├── dsh-gitbash-win/
-│   ├── resume-stream/
+│   ├── resume-stream/                    # @omdp/dsh-resume-stream v1.0.14; standalone repo deleted 2026-12-14
 │   ├── key-fallback-*/                  # dsh-key-fallback version snapshots & design drafts
 │   ├── dsh-key-fallback-3.3.4-2026-11-16T13-45-30/  # archived 2026-11-16 (was the active key-rotation plugin)
 │   ├── dsh-connector-0.3.11-2026-12-12T21-32-49/    # archived 2026-12-12 (was the active MCP + skills plugin)
@@ -166,7 +166,7 @@ omdp/
 │   └── README.md
 ├── archive/             # 已归档插件，留作历史参考
 │   ├── dsh-gitbash-win/
-│   ├── resume-stream/
+│   ├── resume-stream/                    # @omdp/dsh-resume-stream v1.0.14；原独立仓库 2026-12-14 删除并归档
 │   ├── key-fallback-*/                  # dsh-key-fallback 各版本快照与设计草案
 │   ├── dsh-key-fallback-3.3.4-2026-11-16T13-45-30/  # 2026-11-16 起归档（原为活跃多 key 轮换插件）
 │   ├── dsh-connector-0.3.11-2026-12-12T21-32-49/    # 2026-12-12 起归档（原为活跃 MCP + Skills 插件）

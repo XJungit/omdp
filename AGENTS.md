@@ -3,7 +3,8 @@
 本文档约束任何在 `D:\WorkSpace\omdp` 仓库内工作的 agent（含后续会话）。
 仓库 = `@omdp/*` 系列 DSH 插件 monorepo（当前活跃：`dsh-archived-sessions`；
 历史归档在 `archive/`，含 2026-10-18 起停用的视觉插件 `dsh-vision-bridge`、
-2026-11-16 起停用的 `dsh-key-fallback`，以及 2026-12-12 起停用的 `dsh-connector`）。
+2026-11-16 起停用的 `dsh-key-fallback`、2026-12-12 起停用的 `dsh-connector`，
+以及 2026-12-14 删除独立仓库并归档的 `resume-stream`）。
 
 ## 工作前提（先读再做）
 
